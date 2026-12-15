@@ -1,0 +1,50 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    base64 (0.3.0)
+    elasticsearch (7.17.11)
+      elasticsearch-api (= 7.17.11)
+      elasticsearch-transport (= 7.17.11)
+    elasticsearch-api (7.17.11)
+      multi_json
+    elasticsearch-transport (7.17.11)
+      base64
+      faraday (>= 1, < 3)
+      multi_json
+    faraday (2.16.0)
+      faraday-net_http (>= 2.0, < 3.6)
+      json
+      logger
+    faraday-net_http (3.5.0)
+      net-http (~> 0.5)
+    json (3.3.0)
+    logger (1.7.0)
+    multi_json (1.21.2)
+    net-http (0.11.0)
+      net-protocol (>= 0.3.0)
+      uri (>= 0.11.1)
+    net-protocol (0.4.0)
+      timeout
+    nio4r (2.7.5)
+    puma (6.6.1)
+      nio4r (~> 2.0)
+    rack (2.2.26)
+    rack-rewrite (1.5.1)
+    timeout (0.6.1)
+    uri (1.1.3)
+
+PLATFORMS
+  ruby
+  x86_64-linux
+
+DEPENDENCIES
+  elasticsearch (~> 7.17)
+  puma (~> 6.0)
+  rack (~> 2.2)
+  rack-rewrite (~> 1.5)
+
+RUBY VERSION
+   ruby 3.4.13p195
+
+BUNDLED WITH
+   2.7.2

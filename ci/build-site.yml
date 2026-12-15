@@ -1,0 +1,36 @@
+---
+platform: linux
+
+image_resource:
+  type: registry-image
+  source:
+    repository: cloudfoundry/cfdocs-bookbinder
+  version:
+    digest: sha256:09ab613b5aafc855bf667efbcccf483f7001ee30266965ac8be5602061ad5143
+
+inputs:
+- name: docs-book-cloudfoundry
+- name: docs-buildpacks
+- name: docs-bbr
+- name: docs-cf-admin
+- name: docs-cf-cli
+- name: docs-cloudfoundry-concepts
+- name: docs-credhub
+- name: docs-deploying-cf
+- name: docs-dev-guide
+- name: docs-loggregator
+- name: docs-running-cf
+- name: docs-services
+- name: docs-uaa
+- name: pong_matcher_grails
+- name: pong_matcher_groovy
+- name: pong_matcher_spring
+- name: pong_matcher_ruby
+- name: cf-release
+
+outputs:
+- name: site
+
+run:
+  path: docs-book-cloudfoundry/ci/build-site.sh
+  args: [site]
