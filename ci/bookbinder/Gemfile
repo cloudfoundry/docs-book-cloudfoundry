@@ -1,0 +1,6 @@
+# Bookbinder, used only to build the site. Runs on Ruby 2.6.
+source 'https://rubygems.org'
+
+gem 'bookbindery', '10.1.18'
+gem 'ffi', '1.15.5'
+gem 'haml', '~> 5.0'
