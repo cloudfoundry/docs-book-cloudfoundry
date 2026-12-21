@@ -859,15 +859,13 @@ modified_date: false
   <div>
     &nbsp;
   </div>
-<%# ci/build-site.sh sets both values (seconds since 1970); bookbinder.js shows them as dates. %>
-<% page_updated = ENV['INDEX_LAST_MODIFIED'].to_s %>
-<% site_published = ENV['SITE_PUBLISHED'].to_s %>
-<% unless page_updated.empty? && site_published.empty? %>
-  <p id="modified-date"><strong>
-    <% unless page_updated.empty? %>Page last updated: <span data-behavior="DisplayModifiedDate" data-modified-date="<%= page_updated %>000"></span><% end %>
-    <% unless page_updated.empty? || site_published.empty? %> &middot; <% end %>
-    <% unless site_published.empty? %>Site published: <span data-behavior="DisplayModifiedDate" data-modified-date="<%= site_published %>000"></span><% end %>
-  </strong></p>
+<%# ci/build-site.sh sets both values (seconds since 1970). The time is shown so
+    that a new build or page change on the same day can be told apart. %>
+<% stamp = ->(secs) { secs.to_s.empty? ? nil : Time.at(secs.to_i).utc.strftime('%B %-d, %Y %H:%M UTC') } %>
+<% dates = [['Page last updated', stamp.(ENV['INDEX_LAST_MODIFIED'])],
+            ['Site published', stamp.(ENV['SITE_PUBLISHED'])]].select { |_, t| t } %>
+<% unless dates.empty? %>
+  <p id="modified-date"><strong><%= dates.map { |label, t| "#{label}: #{t}" }.join(' &middot; ') %></strong></p>
 <% end %>
   <div>
     <a id='repo-link' href='https://github.com/cloudfoundry/docs-book-cloudfoundry/blob/master/master_middleman/source/index.html.md.erb'>Create a pull request or raise an issue on the source for this page in GitHub</a>
