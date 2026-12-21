@@ -178,15 +178,6 @@ resources:
     username: ((cf-docs-sa.username))
     password: ((cf-docs-sa.password))
 
-# The UAA API docs still use manifests and nginx files from this private repo.
-- name: concourse-scripts-docs-master
-  type: git
-  check_every: 15m
-  source:
-    uri: git@github.com:pivotal-cf/concourse-scripts-docs.git
-    branch: master
-    private_key: ((concourse-scripts-docs-deploy-key.private_key))
-
 - name: uaa-source
   type: git
   source:
@@ -322,8 +313,7 @@ jobs:
   serial: true
   plan:
   - in_parallel:
-    - get: concourse-scripts
-      resource: concourse-scripts-docs-master
+    - get: docs-book-cloudfoundry
     - get: uaa-source
       params: {submodules: none}
       trigger: true
@@ -336,7 +326,7 @@ jobs:
           repository: cloudfoundry/cfdocs-bookbinder
       inputs:
       - name: uaa-source
-      - name: concourse-scripts
+      - name: docs-book-cloudfoundry
       outputs:
       - name: uaa-source
       run:
@@ -348,10 +338,10 @@ jobs:
           mv uaa-source/* /tmp/uaa-source
           mkdir -p uaa-source/public/api/uaa
           mv /tmp/uaa-source/* uaa-source/public/api/uaa
-          cp concourse-scripts/cf-current/api-docs/* uaa-source
+          cp docs-book-cloudfoundry/ci/uaa-api/nginx.conf docs-book-cloudfoundry/ci/uaa-api/mime.types uaa-source
   - put: uaa-app-staging
     params:
-      manifest: concourse-scripts/cf-current/oss/uaa-api-manifest.yml
+      manifest: docs-book-cloudfoundry/ci/uaa-api/manifest.yml
       path: uaa-source/
       vars:
         instance-count: "1"
@@ -361,8 +351,7 @@ jobs:
   serial: true
   plan:
   - in_parallel:
-    - get: concourse-scripts
-      resource: concourse-scripts-docs-master
+    - get: docs-book-cloudfoundry
       passed: [uaa-api-staging]
     - get: uaa-source
       params: {submodules: none}
@@ -376,7 +365,7 @@ jobs:
           repository: cloudfoundry/cfdocs-bookbinder
       inputs:
       - name: uaa-source
-      - name: concourse-scripts
+      - name: docs-book-cloudfoundry
       outputs:
       - name: uaa-source
       run:
@@ -388,10 +377,10 @@ jobs:
           mv uaa-source/* /tmp/uaa-source
           mkdir -p uaa-source/public/api/uaa
           mv /tmp/uaa-source/* uaa-source/public/api/uaa
-          cp concourse-scripts/cf-current/api-docs/* uaa-source
+          cp docs-book-cloudfoundry/ci/uaa-api/nginx.conf docs-book-cloudfoundry/ci/uaa-api/mime.types uaa-source
   - put: uaa-app-prod
     params:
-      manifest: concourse-scripts/cf-current/oss/uaa-api-manifest.yml
+      manifest: docs-book-cloudfoundry/ci/uaa-api/manifest.yml
       path: uaa-source/
       vars:
         instance-count: "2"
