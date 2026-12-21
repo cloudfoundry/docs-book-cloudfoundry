@@ -35,6 +35,10 @@ RUBYOPT="-r$book/ci/bookbinder/ruby-compat.rb ${RUBYOPT:-}" \
 # Replace its gem list with one for a supported Ruby.
 cp ci/app/Gemfile ci/app/Gemfile.lock ci/app/config.ru final_app/
 
+# Google Search Console's site check file. Added after the bind so that the
+# link checker does not report it as a page that nothing links to.
+cp ci/app/googlefb873635f2f14682.html final_app/public/
+
 cd final_app
 rm -f "$output/final_app.zip"
 zip -qr "$output/final_app.zip" \
