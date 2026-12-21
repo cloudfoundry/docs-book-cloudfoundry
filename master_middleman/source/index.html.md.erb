@@ -1,5 +1,7 @@
 ---
 breadcrumb: Cloud Foundry Documentation
+# Bookbinder finds no git history for this page; the dates are at the end.
+modified_date: false
 ---
 <div class="main-container">
   <div class="main">
@@ -804,6 +806,7 @@ breadcrumb: Cloud Foundry Documentation
         <a href="/uaa/uaa-deploy.html">Deploy UAA</a>
       </div>
       </div>
+    <hr>
 
     <div class="docs-subsection">
       <h3>API Reference</h3>
@@ -831,7 +834,8 @@ breadcrumb: Cloud Foundry Documentation
         </div>
       </div>
     </div>
-  </div>
+    <hr>
+
     <div class="docs-subsection">
       <h3>Cloud Foundry Tutorials</h3>
       <div class="docs-module-description"></div>
@@ -851,9 +855,20 @@ breadcrumb: Cloud Foundry Documentation
         </div>
       </div>
     </div>
+  </div>
   <div>
     &nbsp;
   </div>
+<%# ci/build-site.sh sets both values (seconds since 1970); bookbinder.js shows them as dates. %>
+<% page_updated = ENV['INDEX_LAST_MODIFIED'].to_s %>
+<% site_published = ENV['SITE_PUBLISHED'].to_s %>
+<% unless page_updated.empty? && site_published.empty? %>
+  <p id="modified-date"><strong>
+    <% unless page_updated.empty? %>Page last updated: <span data-behavior="DisplayModifiedDate" data-modified-date="<%= page_updated %>000"></span><% end %>
+    <% unless page_updated.empty? || site_published.empty? %> &middot; <% end %>
+    <% unless site_published.empty? %>Site published: <span data-behavior="DisplayModifiedDate" data-modified-date="<%= site_published %>000"></span><% end %>
+  </strong></p>
+<% end %>
   <div>
     <a id='repo-link' href='https://github.com/cloudfoundry/docs-book-cloudfoundry/blob/master/master_middleman/source/index.html.md.erb'>Create a pull request or raise an issue on the source for this page in GitHub</a>
   </div>

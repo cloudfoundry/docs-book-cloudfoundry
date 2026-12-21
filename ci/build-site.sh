@@ -17,6 +17,15 @@ export BUNDLE_PATH="${BUNDLE_PATH:-/tmp/bookbinder-gems}"
 export BUNDLE_APP_CONFIG=/tmp/bookbinder-bundle-config
 
 cd "$book"
+
+# Dates for the home page. Bookbinder dates other pages from their content
+# repository's history but finds none for the book's own index page.
+SITE_PUBLISHED=$(date +%s)
+INDEX_LAST_MODIFIED=$(git -c safe.directory="$book" log -1 --format=%at \
+  --invert-grep --fixed-strings --grep='[exclude]' \
+  -- master_middleman/source/index.html.md.erb)
+export SITE_PUBLISHED INDEX_LAST_MODIFIED
+
 bundle install --jobs 4
 bundle exec bookbinder bind local --require-valid-subnav-links
 
