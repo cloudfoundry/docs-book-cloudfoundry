@@ -8,7 +8,7 @@ These files build https://docs.cloudfoundry.org and publish it. Concourse runs t
 | `oss-staging` | Publishes to https://docs-staging.cloudfoundry.org | After `oss-bind` passes |
 | `oss-production` | Publishes the same build to https://docs.cloudfoundry.org | By hand, after checking staging |
 
-The `uaa-api-*` jobs publish the UAA API docs. They still use files from a private repository.
+The `uaa-api-*` jobs publish the UAA API docs from the `gh-pages` branch of [cloudfoundry/uaa](https://github.com/cloudfoundry/uaa/tree/gh-pages), served by nginx. `uaa-api-staging` starts on a change there; `uaa-api-prod` is started by hand.
 
 ## Files
 
@@ -17,6 +17,7 @@ The `uaa-api-*` jobs publish the UAA API docs. They still use files from a priva
 - `bookbinder/`: gems for the build. Bookbinder needs Ruby 2.6.
 - `app/`: gems and start file for the web app. They replace the ones Bookbinder generates, which need a Ruby version that `cflinuxfs4` does not have.
 - `app-manifest.yml`: Cloud Foundry settings for the web app.
+- `uaa-api/`: nginx settings, MIME types and Cloud Foundry settings for the UAA API docs app.
 - `pipeline.yml`: the pipeline.
 
 ## Build the site on your computer

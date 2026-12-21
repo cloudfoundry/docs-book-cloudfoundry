@@ -1,0 +1,9 @@
+---
+applications:
+- name: uaa-api-docs
+  buildpacks:
+  - nginx_buildpack_offline
+  memory: 128M
+  instances: ((instance-count))
+  routes:
+  - route: ((route))
