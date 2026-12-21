@@ -14,7 +14,7 @@ The `uaa-api-*` jobs publish the UAA API docs from the `gh-pages` branch of [clo
 
 - `build-site.sh`: builds the site and packs it with the web app that serves it.
 - `build-site.yml`: the Concourse task that runs the script.
-- `bookbinder/`: gems for the build. Bookbinder needs Ruby 2.6.
+- `bookbinder/`: gems for the build. Bookbinder needs Ruby 2.6. `ruby-compat.rb` stops two deprecated Ruby features in those gems from warning, and keeps them working on Ruby versions that removed them.
 - `app/`: gems and start file for the web app. They replace the ones Bookbinder generates, which need a Ruby version that `cflinuxfs4` does not have.
 - `app-manifest.yml`: Cloud Foundry settings for the web app.
 - `uaa-api/`: nginx settings, MIME types and Cloud Foundry settings for the UAA API docs app.

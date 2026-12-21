@@ -27,7 +27,9 @@ INDEX_LAST_MODIFIED=$(git -c safe.directory="$book" log -1 --format=%at \
 export SITE_PUBLISHED INDEX_LAST_MODIFIED
 
 bundle install --jobs 4
-bundle exec bookbinder bind local --require-valid-subnav-links
+# ruby-compat.rb removes two Ruby 2.6 deprecations in the gems Bookbinder pins.
+RUBYOPT="-r$book/ci/bookbinder/ruby-compat.rb ${RUBYOPT:-}" \
+  bundle exec bookbinder bind local --require-valid-subnav-links
 
 # Bookbinder generates an app for Ruby 2.6, which cflinuxfs4 does not have.
 # Replace its gem list with one for a supported Ruby.
