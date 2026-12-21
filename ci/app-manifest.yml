@@ -1,0 +1,12 @@
+---
+applications:
+- name: oss-docs
+  stack: cflinuxfs4
+  buildpacks:
+  - https://github.com/cloudfoundry/ruby-buildpack.git#v1.11.6
+  command: bundle exec rackup config.ru -p $PORT
+  memory: 512M
+  disk_quota: 512M
+  instances: ((instance-count))
+  routes:
+  - route: ((route))

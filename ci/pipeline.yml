@@ -1,0 +1,398 @@
+---
+# The cf-current pipeline: https://bosh.ci.cloudfoundry.org/teams/wg-docs/pipelines/cf-current
+# See ci/README.md for how to set it.
+
+groups:
+- name: oss
+  jobs: [oss-bind, oss-staging, oss-production]
+- name: uaa-api
+  jobs: [uaa-api-staging, uaa-api-prod]
+
+resource_types:
+- name: cf-community
+  type: registry-image
+  source:
+    repository: concourse/cf-resource
+
+- name: slack-notification
+  type: registry-image
+  source:
+    repository: cfcommunity/slack-notification-resource
+
+resources:
+- name: docs-book-cloudfoundry
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/docs-book-cloudfoundry.git
+    branch: master
+
+- name: docs-buildpacks
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/docs-buildpacks.git
+    branch: master
+
+- name: docs-bbr
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/docs-bbr.git
+    branch: master
+
+- name: docs-cf-admin
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/docs-cf-admin.git
+    branch: master
+
+- name: docs-cf-cli
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/docs-cf-cli.git
+    branch: master
+
+- name: docs-cloudfoundry-concepts
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/docs-cloudfoundry-concepts.git
+    branch: master
+
+- name: docs-credhub
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/docs-credhub.git
+    branch: master
+
+- name: docs-deploying-cf
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/docs-deploying-cf.git
+    branch: master
+
+- name: docs-dev-guide
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/docs-dev-guide.git
+    branch: master
+
+- name: docs-loggregator
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/docs-loggregator.git
+    branch: master
+
+- name: docs-running-cf
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/docs-running-cf.git
+    branch: master
+
+- name: docs-services
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/docs-services.git
+    branch: master
+
+- name: docs-uaa
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/docs-uaa.git
+    branch: master
+
+- name: pong_matcher_grails
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry-samples/pong_matcher_grails.git
+    branch: master
+
+- name: pong_matcher_groovy
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry-samples/pong_matcher_groovy.git
+    branch: master
+
+- name: pong_matcher_spring
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry-samples/pong_matcher_spring.git
+    branch: master
+
+- name: pong_matcher_ruby
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry-samples/pong_matcher_ruby.git
+    branch: master
+
+- name: cf-release
+  type: git
+  check_every: 15m
+  source:
+    uri: https://github.com/cloudfoundry/cf-release.git
+    branch: master
+
+- name: cf-current-oss-s3
+  type: s3
+  source:
+    bucket: cf-docs-interim-artifacts
+    versioned_file: oss-final_app.zip
+    private: true
+    access_key_id: ((cf-docs-interim-artifacts-access-key))
+    secret_access_key: ((cf-docs-interim-artifacts-secret-key))
+
+- name: notify
+  type: slack-notification
+  source:
+    url: ((slack-webhook-url))
+
+- name: oss-app-staging
+  type: cf-community
+  source:
+    api: https://api.de.a9s.eu/
+    organization: cclark_cloudfoundry_org
+    space: cf-docs-staging
+    username: ((cf-docs-sa.username))
+    password: ((cf-docs-sa.password))
+
+- name: oss-app-prod
+  type: cf-community
+  source:
+    api: https://api.de.a9s.eu/
+    organization: cclark_cloudfoundry_org
+    space: cf-docs-prod
+    username: ((cf-docs-sa.username))
+    password: ((cf-docs-sa.password))
+
+# The UAA API docs still use manifests and nginx files from this private repo.
+- name: concourse-scripts-docs-master
+  type: git
+  check_every: 15m
+  source:
+    uri: git@github.com:pivotal-cf/concourse-scripts-docs.git
+    branch: master
+    private_key: ((concourse-scripts-docs-deploy-key.private_key))
+
+- name: uaa-source
+  type: git
+  source:
+    uri: https://github.com/cloudfoundry/uaa.git
+    branch: gh-pages
+
+- name: uaa-app-staging
+  type: cf-community
+  source:
+    api: https://api.de.a9s.eu/
+    organization: cclark_cloudfoundry_org
+    space: cf-docs-staging
+    username: ((cf-docs-sa.username))
+    password: ((cf-docs-sa.password))
+
+- name: uaa-app-prod
+  type: cf-community
+  source:
+    api: https://api.de.a9s.eu/
+    organization: cclark_cloudfoundry_org
+    space: cf-docs-prod
+    username: ((cf-docs-sa.username))
+    password: ((cf-docs-sa.password))
+
+jobs:
+- name: oss-bind
+  serial: true
+  plan:
+  - in_parallel:
+    - get: docs-book-cloudfoundry
+      trigger: true
+      params: {submodules: none}
+    - get: docs-buildpacks
+      trigger: true
+      params: {submodules: none}
+    - get: docs-bbr
+      trigger: true
+      params: {submodules: none}
+    - get: docs-cf-admin
+      trigger: true
+      params: {submodules: none}
+    - get: docs-cf-cli
+      trigger: true
+      params: {submodules: none}
+    - get: docs-cloudfoundry-concepts
+      trigger: true
+      params: {submodules: none}
+    - get: docs-credhub
+      trigger: true
+      params: {submodules: none}
+    - get: docs-deploying-cf
+      trigger: true
+      params: {submodules: none}
+    - get: docs-dev-guide
+      trigger: true
+      params: {submodules: none}
+    - get: docs-loggregator
+      trigger: true
+      params: {submodules: none}
+    - get: docs-running-cf
+      trigger: true
+      params: {submodules: none}
+    - get: docs-services
+      trigger: true
+      params: {submodules: none}
+    - get: docs-uaa
+      trigger: true
+      params: {submodules: none}
+    - get: pong_matcher_grails
+      trigger: true
+      params: {submodules: none}
+    - get: pong_matcher_groovy
+      trigger: true
+      params: {submodules: none}
+    - get: pong_matcher_spring
+      trigger: true
+      params: {submodules: none}
+    - get: pong_matcher_ruby
+      trigger: true
+      params: {submodules: none}
+    - get: cf-release
+      trigger: true
+      params: {submodules: none}
+  - task: build-site
+    file: docs-book-cloudfoundry/ci/build-site.yml
+    on_failure:
+      put: notify
+      params:
+        text: "`$BUILD_PIPELINE_NAME/$BUILD_JOB_NAME` build `$BUILD_NAME` failed: $ATC_EXTERNAL_URL/teams/$BUILD_TEAM_NAME/pipelines/$BUILD_PIPELINE_NAME/jobs/$BUILD_JOB_NAME/builds/$BUILD_NAME"
+  - put: cf-current-oss-s3
+    params:
+      file: site/final_app.zip
+
+- name: oss-staging
+  serial: true
+  plan:
+  - in_parallel:
+    - get: docs-book-cloudfoundry
+      passed: [oss-bind]
+    - get: cf-current-oss-s3
+      passed: [oss-bind]
+      trigger: true
+  - put: oss-app-staging
+    params:
+      manifest: docs-book-cloudfoundry/ci/app-manifest.yml
+      path: cf-current-oss-s3/oss-final_app.zip
+      # Keep the running app until the new one has started.
+      current_app_name: oss-docs
+      vars:
+        instance-count: "1"
+        route: docs-staging.cloudfoundry.org
+
+# Started by hand, after someone has checked the staging site.
+- name: oss-production
+  serial: true
+  plan:
+  - in_parallel:
+    - get: docs-book-cloudfoundry
+      passed: [oss-staging]
+    - get: cf-current-oss-s3
+      passed: [oss-staging]
+  - put: oss-app-prod
+    params:
+      manifest: docs-book-cloudfoundry/ci/app-manifest.yml
+      path: cf-current-oss-s3/oss-final_app.zip
+      # Keep the running app until the new one has started.
+      current_app_name: oss-docs
+      vars:
+        instance-count: "3"
+        route: docs.cloudfoundry.org
+
+- name: uaa-api-staging
+  serial: true
+  plan:
+  - in_parallel:
+    - get: concourse-scripts
+      resource: concourse-scripts-docs-master
+    - get: uaa-source
+      params: {submodules: none}
+      trigger: true
+  - task: copy-nginx-config-files
+    config:
+      platform: linux
+      image_resource:
+        type: registry-image
+        source:
+          repository: cloudfoundry/cfdocs-bookbinder
+      inputs:
+      - name: uaa-source
+      - name: concourse-scripts
+      outputs:
+      - name: uaa-source
+      run:
+        path: /bin/bash
+        args:
+        - -ce
+        - |
+          mkdir /tmp/uaa-source
+          mv uaa-source/* /tmp/uaa-source
+          mkdir -p uaa-source/public/api/uaa
+          mv /tmp/uaa-source/* uaa-source/public/api/uaa
+          cp concourse-scripts/cf-current/api-docs/* uaa-source
+  - put: uaa-app-staging
+    params:
+      manifest: concourse-scripts/cf-current/oss/uaa-api-manifest.yml
+      path: uaa-source/
+      vars:
+        instance-count: "1"
+        route: docs-staging.cloudfoundry.org/api/uaa
+
+- name: uaa-api-prod
+  serial: true
+  plan:
+  - in_parallel:
+    - get: concourse-scripts
+      resource: concourse-scripts-docs-master
+      passed: [uaa-api-staging]
+    - get: uaa-source
+      params: {submodules: none}
+      passed: [uaa-api-staging]
+  - task: copy-nginx-config-files
+    config:
+      platform: linux
+      image_resource:
+        type: registry-image
+        source:
+          repository: cloudfoundry/cfdocs-bookbinder
+      inputs:
+      - name: uaa-source
+      - name: concourse-scripts
+      outputs:
+      - name: uaa-source
+      run:
+        path: /bin/bash
+        args:
+        - -ce
+        - |
+          mkdir /tmp/uaa-source
+          mv uaa-source/* /tmp/uaa-source
+          mkdir -p uaa-source/public/api/uaa
+          mv /tmp/uaa-source/* uaa-source/public/api/uaa
+          cp concourse-scripts/cf-current/api-docs/* uaa-source
+  - put: uaa-app-prod
+    params:
+      manifest: concourse-scripts/cf-current/oss/uaa-api-manifest.yml
+      path: uaa-source/
+      vars:
+        instance-count: "2"
+        route: docs.cloudfoundry.org/api/uaa

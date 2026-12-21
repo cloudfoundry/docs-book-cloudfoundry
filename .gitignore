@@ -11,3 +11,5 @@ vendor
 .DS_Store
 .ruby-version
 .vscode/
+# The pipeline needs its locked gems
+!ci/**/Gemfile.lock
