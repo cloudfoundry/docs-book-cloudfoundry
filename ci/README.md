@@ -10,6 +10,8 @@ These files build https://docs.cloudfoundry.org and publish it. Concourse runs t
 
 The `uaa-api-*` jobs publish the UAA API docs from the `gh-pages` branch of [cloudfoundry/uaa](https://github.com/cloudfoundry/uaa/tree/gh-pages), served by nginx. `uaa-api-staging` starts on a change there; `uaa-api-prod` is started by hand.
 
+Both sites are served through Cloudflare. Their apps tell it to keep pages and redirects for five minutes, so a change can take that long to show after a deploy. A reader's browser can keep a page for longer, depending on a setting in the Cloudflare account.
+
 ## Files
 
 - `build-site.sh`: builds the site and packs it with the web app that serves it.
